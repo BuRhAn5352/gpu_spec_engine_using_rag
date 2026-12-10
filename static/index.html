@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>GPU Spec Engine</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      background-color: #09090b;
+      background-image: radial-gradient(circle at 50% 0%, rgba(16, 185, 129, 0.06), transparent 45%);
+    }
+    /* Minimalist Markdown & Table Styling */
+    .md-body h1, .md-body h2, .md-body h3 {
+      color: #f4f4f5;
+      font-weight: 600;
+      margin-top: 1.25rem;
+      margin-bottom: 0.5rem;
+    }
+    .md-body p {
+      color: #d4d4d8;
+      line-height: 1.7;
+      margin-bottom: 0.85rem;
+    }
+    .md-body ul, .md-body ol {
+      color: #d4d4d8;
+      padding-left: 1.25rem;
+      margin-bottom: 0.85rem;
+    }
+    .md-body li {
+      margin-bottom: 0.35rem;
+    }
+    .md-body strong {
+      color: #fafafa;
+      font-weight: 600;
+    }
+    .md-body code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.82em;
+      background: #18181b;
+      border: 1px solid #27272a;
+      padding: 0.15rem 0.35rem;
+      border-radius: 0.375rem;
+      color: #e4e4e7;
+    }
+    .md-body table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1rem 0;
+      font-size: 0.875rem;
+      border-radius: 0.5rem;
+      overflow: hidden;
+      border: 1px solid #27272a;
+    }
+    .md-body th {
+      background: #121215;
+      color: #a1a1aa;
+      font-weight: 500;
+      text-transform: uppercase;
+      font-size: 0.72rem;
+      letter-spacing: 0.05em;
+      padding: 0.65rem 0.85rem;
+      text-align: left;
+      border-bottom: 1px solid #27272a;
+    }
+    .md-body td {
+      padding: 0.65rem 0.85rem;
+      border-bottom: 1px solid #1f1f23;
+      color: #e4e4e7;
+    }
+    .md-body tr:last-child td {
+      border-bottom: none;
+    }
+    .md-body tr:hover td {
+      background: rgba(255, 255, 255, 0.02);
+    }
+    /* Compact Inline Clickable Citations */
+    .cite {
+      display: inline-flex;
+      align-items: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.7rem;
+      line-height: 1;
+      color: #34d399;
+      background: rgba(16, 185, 129, 0.08);
+      border: 1px solid rgba(16, 185, 129, 0.22);
+      border-radius: 0.35rem;
+      padding: 0.15rem 0.38rem;
+      margin-left: 0.3rem;
+      vertical-align: middle;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .cite:hover {
+      background: rgba(16, 185, 129, 0.18);
+      border-color: rgba(16, 185, 129, 0.45);
+    }
+  </style>
+</head>
+
+<body class="min-h-screen font-sans text-zinc-100 antialiased selection:bg-emerald-500/20 selection:text-emerald-200">
+  <main class="mx-auto flex min-h-screen max-w-3xl flex-col px-5 py-14 sm:py-20">
+    
+    <!-- Minimal Header -->
+    <header class="mb-10">
+      <div class="mb-3 inline-flex items-center gap-2 rounded-full border border-zinc-800 bg-zinc-900/60 px-3 py-1 text-xs font-medium text-zinc-400">
+        <span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>
+        Hybrid RRF · Corrective RAG
+      </div>
+      <h1 class="text-2xl font-semibold tracking-tight text-zinc-100 sm:text-3xl">
+        GPU Spec Engine
+      </h1>
+      <p class="mt-1.5 text-sm text-zinc-400">
+        Verified hardware architecture retrieval across NVIDIA &amp; AMD datasheets.
+      </p>
+    </header>
+
+    <!-- Search Input Card -->
+    <section class="rounded-2xl border border-zinc-800/90 bg-zinc-900/40 p-2 shadow-2xl shadow-black/40 backdrop-blur-sm transition-colors focus-within:border-zinc-700">
+      <form id="form" class="flex items-center gap-2">
+        <input
+          id="question"
+          type="text"
+          autocomplete="off"
+          placeholder="Ask about VRAM, TDP, Tensor Cores, or compare GPUs..."
+          class="min-w-0 flex-1 bg-transparent px-3.5 py-2.5 text-sm text-zinc-100 outline-none placeholder:text-zinc-500"
+        />
+        <button
+          id="submitBtn"
+          type="submit"
+          class="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-zinc-100 px-4 py-2.5 text-xs font-semibold text-zinc-950 transition hover:bg-white disabled:cursor-not-allowed disabled:opacity-40"
+        >
+          <span>Query</span>
+          <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3" />
+          </svg>
+        </button>
+      </form>
+    </section>
+
+    <!-- Sample Prompts -->
+    <div id="chips" class="mt-3.5 flex flex-wrap gap-2"></div>
+
+    <!-- Execution Trace Breadcrumb -->
+    <section id="trace" class="mt-8 hidden">
+      <div class="flex flex-wrap items-center gap-1.5 text-xs text-zinc-500">
+        <span class="mr-1 font-mono text-[11px] uppercase tracking-wider text-zinc-500">Trace</span>
+        <div id="traceSteps" class="flex flex-wrap items-center gap-1.5"></div>
+      </div>
+    </section>
+
+    <!-- Answer Container -->
+    <section id="answerBox" class="mt-4 hidden rounded-2xl border border-zinc-800/80 bg-zinc-900/30 p-6 sm:p-7">
+      <article id="answer" class="md-body text-sm"></article>
+
+      <!-- Bottom Source Pills -->
+      <div id="sourcesWrapper" class="mt-6 hidden border-t border-zinc-800/80 pt-4">
+        <p class="mb-2.5 font-mono text-[11px] uppercase tracking-wider text-zinc-500">Verified Sources</p>
+        <div id="citationPills" class="flex flex-wrap items-center gap-2"></div>
+      </div>
+    </section>
+
+    <!-- Minimal Telemetry Footer -->
+    <footer id="telemetry" class="mt-auto pt-12 font-mono text-xs text-zinc-600">
+      Engine: Cloudflare Qwen + FAISS/BM25 RRF
+    </footer>
+  </main>
+
+  <!-- Backdrop Overlay -->
+  <div
+    id="backdrop"
+    onclick="closeInspector()"
+    class="fixed inset-0 z-40 hidden bg-black/60 backdrop-blur-xs transition-opacity"
+  ></div>
+
+  <!-- Slide-Over Source Inspector -->
+  <aside
+    id="inspector"
+    class="fixed inset-y-0 right-0 z-50 flex hidden w-full max-w-lg flex-col border-l border-zinc-800 bg-zinc-950 p-6 shadow-2xl"
+  >
+    <div class="flex items-start justify-between gap-4 border-b border-zinc-800/80 pb-4">
+      <div>
+        <span class="font-mono text-[11px] uppercase tracking-widest text-emerald-400">Source Chunk</span>
+        <h2 id="sourceTitle" class="mt-1 text-sm font-semibold text-zinc-100"></h2>
+      </div>
+      <button
+        onclick="closeInspector()"
+        class="rounded-lg border border-zinc-800 p-1.5 text-zinc-400 transition hover:border-zinc-700 hover:text-zinc-200"
+        title="Close (Esc)"
+      >
+        <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <div class="mt-4 flex-1 overflow-y-auto rounded-xl border border-zinc-800/70 bg-zinc-900/40 p-4">
+      <pre id="sourceText" class="whitespace-pre-wrap font-mono text-xs leading-relaxed text-zinc-300"></pre>
+    </div>
+  </aside>
+
+  <script>
+    const samples = [
+      "Compare RTX 4090 vs RTX 3090 Ti TGP, CUDA cores, and L2 cache",
+      "What memory and Tensor Core specs are in the RTX PRO 6000 Blackwell?",
+      "What are the specs of the RTX 6090 Ti?"
+    ];
+
+    const chips = document.querySelector('#chips');
+    const form = document.querySelector('#form');
+    const questionInput = document.querySelector('#question');
+    const submitBtn = document.querySelector('#submitBtn');
+    const trace = document.querySelector('#trace');
+    const traceSteps = document.querySelector('#traceSteps');
+    const answerBox = document.querySelector('#answerBox');
+    const answer = document.querySelector('#answer');
+    const sourcesWrapper = document.querySelector('#sourcesWrapper');
+    const citationPills = document.querySelector('#citationPills');
+    const telemetry = document.querySelector('#telemetry');
+    const inspector = document.querySelector('#inspector');
+    const backdrop = document.querySelector('#backdrop');
+    const sourceTitle = document.querySelector('#sourceTitle');
+    const sourceText = document.querySelector('#sourceText');
+
+    let active = [];
+
+    samples.forEach((sample) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'rounded-lg border border-zinc-800/90 bg-zinc-900/40 px-3 py-1.5 text-left text-xs text-zinc-400 transition hover:border-zinc-700 hover:text-zinc-200';
+      btn.textContent = sample;
+      btn.onclick = () => {
+        questionInput.value = sample;
+        form.requestSubmit();
+      };
+      chips.append(btn);
+    });
+
+    function openInspector(id) {
+      const c = active.find((x) => x.id === id);
+      if (!c) return;
+      sourceTitle.textContent = `${c.source_file} · Page ${c.page}${c.section ? ' · ' + c.section : ''}`;
+      sourceText.textContent = c.content;
+      backdrop.classList.remove('hidden');
+      inspector.classList.remove('hidden');
+    }
+
+    function closeInspector() {
+      backdrop.classList.add('hidden');
+      inspector.classList.add('hidden');
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeInspector();
+    });
+
+    form.onsubmit = async (e) => {
+      e.preventDefault();
+      const q = questionInput.value.trim();
+      if (!q) return;
+
+      submitBtn.disabled = true;
+      answerBox.classList.remove('hidden');
+      sourcesWrapper.classList.add('hidden');
+      trace.classList.add('hidden');
+      traceSteps.innerHTML = '';
+      answer.innerHTML = `
+        <div class="flex items-center gap-2.5 text-zinc-400">
+          <span class="h-2 w-2 animate-pulse rounded-full bg-emerald-400"></span>
+          <span>Retrieving & grading datasheet chunks…</span>
+        </div>
+      `;
+
+      try {
+        const r = await fetch('/query', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ question: q }),
+        });
+        const d = await r.json();
+        if (!r.ok) throw Error(d.detail || 'Request failed');
+
+        active = d.citations || [];
+
+        // Convert [file.pdf, p. 31] into compact clickable p.31 badges
+        answer.innerHTML = marked
+          .parse(d.answer)
+          .replace(
+            /\[([^\]]+\.pdf), p\. (\d+)\]/g,
+            '<span class="cite" data-file="$1" data-page="$2" title="$1, p. $2">p.$2</span>'
+          );
+
+        document.querySelectorAll('.cite').forEach((el) => {
+          el.onclick = () => {
+            const file = el.getAttribute('data-file');
+            const page = el.getAttribute('data-page');
+            const c = active.find((x) => x.source_file === file && String(x.page) === page);
+            if (c) openInspector(c.id);
+          };
+        });
+
+        if (d.trace_steps && d.trace_steps.length) {
+          trace.classList.remove('hidden');
+          traceSteps.innerHTML = d.trace_steps
+            .map(
+              (s, idx) => `
+                <span class="rounded-md border border-zinc-800 bg-zinc-900/80 px-2 py-0.5 font-mono text-[11px] text-zinc-300">${s}</span>
+                ${idx < d.trace_steps.length - 1 ? '<span class="text-zinc-600">→</span>' : ''}
+              `
+            )
+            .join('');
+        }
+
+        // Filter Verified Sources down to chunks actually cited in the answer (deduped by file+page)
+        const citedKeys = new Set(
+          [...d.answer.matchAll(/\[([^\]]+\.pdf), p\. (\d+)\]/g)].map((m) => `${m[1]}:${m[2]}`)
+        );
+        const seenKeys = new Set();
+        const filteredSources = active.filter((c) => {
+          const key = `${c.source_file}:${c.page}`;
+          if (citedKeys.size > 0 && !citedKeys.has(key)) return false;
+          if (seenKeys.has(key)) return false;
+          seenKeys.add(key);
+          return true;
+        });
+
+        if (filteredSources.length) {
+          sourcesWrapper.classList.remove('hidden');
+          citationPills.innerHTML = filteredSources
+            .map(
+              (c) => `
+                <button
+                  type="button"
+                  onclick="openInspector(${c.id})"
+                  class="inline-flex items-center gap-1.5 rounded-full border border-zinc-800 bg-zinc-900/80 px-3 py-1 font-mono text-[11px] text-zinc-300 transition hover:border-emerald-500/40 hover:text-emerald-300"
+                >
+                  <span class="text-emerald-400">p.${c.page}</span>
+                  <span>${c.source_file}</span>
+                </button>
+              `
+            )
+            .join('');
+        }
+
+        telemetry.textContent = `Latency: ${d.latency_ms} ms · Retries: ${d.retry_count} · Engine: Cloudflare Qwen + FAISS/BM25 RRF`;
+      } catch (err) {
+        answer.innerHTML = `<p class="text-red-400">Error: ${err.message}</p>`;
+      } finally {
+        submitBtn.disabled = false;
+      }
+    };
+  </script>
+</body>
+</html>

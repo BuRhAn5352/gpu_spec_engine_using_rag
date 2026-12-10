@@ -1,0 +1,17 @@
+[
+  {"question":"What Transformer Engine precision formats does Blackwell support?","source_file":"nvidia_blackwell_tech_brief.pdf","trap":false},
+  {"question":"What is the RTX PRO 6000 Blackwell memory capacity?","source_file":"nvidia_rtx_pro_6000_blackwell.pdf","trap":false},
+  {"question":"What memory type is used by RTX PRO 5000 Blackwell?","source_file":"nvidia_rtx_pro_5000_blackwell.pdf","trap":false},
+  {"question":"What is NVIDIA Ada L2 cache architecture?","source_file":"nvidia_ada_architecture.pdf","trap":false},
+  {"question":"Which Ada features improve ray tracing?","source_file":"nvidia_ada_architecture.pdf","trap":false},
+  {"question":"What are Ada professional visualization features?","source_file":"nvidia_ada_proviz_whitepaper.pdf","trap":false},
+  {"question":"What is AMD CDNA 4 architecture designed for?","source_file":"amd_cdna4_whitepaper.pdf","trap":false},
+  {"question":"What memory technology is described for AMD Instinct MI350X?","source_file":"amd_instinct_mi350x_datasheet.pdf","trap":false},
+  {"question":"What are MI350X AI accelerator specifications?","source_file":"amd_instinct_mi350x_datasheet.pdf","trap":false},
+  {"question":"What Blackwell GPU networking specifications are documented?","source_file":"nvidia_blackwell_tech_brief.pdf","trap":false},
+  {"question":"What display or encoding features are in Ada GPUs?","source_file":"nvidia_ada_architecture.pdf","trap":false},
+  {"question":"What RTX PRO 6000 Blackwell Tensor Core specifications are published?","source_file":"nvidia_rtx_pro_6000_blackwell.pdf","trap":false},
+  {"question":"What are the specs of the RTX 6090 Ti?","source_file":"","trap":true},
+  {"question":"How many CUDA cores are in the AMD MI400 Ultra?","source_file":"","trap":true},
+  {"question":"What TGP does the GeForce RTX 7090 have?","source_file":"","trap":true}
+]

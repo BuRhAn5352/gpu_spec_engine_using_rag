@@ -297,11 +297,14 @@
         const d = await r.json();
         if (!r.ok) throw Error(d.detail || 'Request failed');
 
+        const responseAnswer = String(d.answer || '').trim();
+        if (!responseAnswer) throw Error('The synthesis model returned an empty answer. Please retry.');
+
         active = d.citations || [];
 
         // Convert [file.pdf, p. 31] into compact clickable p.31 badges
         answer.innerHTML = marked
-          .parse(d.answer)
+          .parse(responseAnswer)
           .replace(
             /\[([^\]]+\.pdf), p\. (\d+)\]/g,
             '<span class="cite" data-file="$1" data-page="$2" title="$1, p. $2">p.$2</span>'
@@ -330,12 +333,12 @@
 
         // Filter Verified Sources down to chunks actually cited in the answer (deduped by file+page)
         const citedKeys = new Set(
-          [...d.answer.matchAll(/\[([^\]]+\.pdf), p\. (\d+)\]/g)].map((m) => `${m[1]}:${m[2]}`)
+          [...responseAnswer.matchAll(/\[([^\]]+\.pdf), p\. (\d+)\]/g)].map((m) => `${m[1]}:${m[2]}`)
         );
         const seenKeys = new Set();
         const filteredSources = active.filter((c) => {
           const key = `${c.source_file}:${c.page}`;
-          if (citedKeys.size > 0 && !citedKeys.has(key)) return false;
+          if (!citedKeys.has(key)) return false;
           if (seenKeys.has(key)) return false;
           seenKeys.add(key);
           return true;

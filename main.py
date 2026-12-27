@@ -1,6 +1,5 @@
-def main():
-    print("Hello from rag-project!")
+"""Uvicorn-compatible application entry point."""
 
+from src.api import app
 
-if __name__ == "__main__":
-    main()
+__all__ = ["app"]

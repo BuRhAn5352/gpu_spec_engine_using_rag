@@ -54,7 +54,7 @@ flowchart LR
 4. Start the application:
 
    ```powershell
-   uv run uvicorn src.api:app --reload --host 127.0.0.1 --port 8000
+   uv run uvicorn main:app --reload --host 127.0.0.1 --port 8000
    ```
 
 Open `http://127.0.0.1:8000`; `GET /health` reports index readiness, chunk count, and active model IDs.

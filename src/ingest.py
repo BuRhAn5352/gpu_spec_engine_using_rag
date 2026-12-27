@@ -1,4 +1,4 @@
-"""PDF ingestion: Markdown extraction, section-aware chunking, FAISS, and BM25."""
+"""PDF ingestion: Markdown extraction, section-aware chunking, FAISS, and BM25"""
 from __future__ import annotations
 
 import pickle
@@ -18,7 +18,9 @@ ROOT = Path(__file__).resolve().parents[1]
 PDF_DIR = ROOT / "data" / "raw_pdfs"
 INDEX_DIR = ROOT / "data" / "index"
 EMBEDDING_MODEL = "@cf/qwen/qwen3-embedding-0.6b"
+
 load_dotenv(ROOT / ".env")
+
 account_id = os.getenv("CLOUDFLARE_ACCOUNT_ID")
 api_token = os.getenv("CLOUDFLARE_API_TOKEN")
 base_url = f"https://api.cloudflare.com/client/v4/accounts/{account_id}/ai/v1"
@@ -26,12 +28,11 @@ api_key = api_token
 
 
 def cloudflare_embedding_client() -> OpenAIEmbeddings:
-    """Create the Cloudflare Workers AI embedding client from .env credentials."""
     if not account_id or not api_key:
         raise RuntimeError(
             "CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN must be set in .env. "
-            "Copy .env.example to .env and add a Workers AI token."
         )
+        
     return OpenAIEmbeddings(
         model=EMBEDDING_MODEL,
         base_url=base_url,
@@ -75,6 +76,7 @@ def split_markdown(markdown: str, source_file: str, page: int, start_id: int) ->
     chunks: list[Chunk] = []
     next_id = start_id
     max_chars, overlap_chars = 2200, 350
+    
     for section, body in _sections(markdown):
         lines, current = body.splitlines(), []
         size = 0

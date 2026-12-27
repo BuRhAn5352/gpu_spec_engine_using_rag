@@ -14,6 +14,7 @@ from src.graph import ANSWER_MODEL, FAST_MODEL, answer_question
 from src.ingest import EMBEDDING_MODEL, INDEX_DIR, build_index
 
 ROOT = Path(__file__).resolve().parents[1]
+
 app = FastAPI(title="Self-Correcting GPU Spec RAG", version="1.0.0")
 
 
@@ -45,7 +46,7 @@ class HealthResponse(BaseModel):
 
 
 def _index_chunk_count() -> int:
-    """Read local index metadata without initializing a Cloudflare client."""
+    """Read local index metadata without initializing a Cloudflare client"""
     chunks_path = INDEX_DIR / "chunks.pkl"
     if not chunks_path.exists():
         return 0
@@ -93,4 +94,7 @@ def query(request: QueryRequest) -> QueryResponse:
         if getattr(error, "status_code", None) == 429:
             raise HTTPException(status_code=429, detail=str(error)) from error
         raise HTTPException(status_code=502, detail=f"{type(error).__name__}: {error}") from error
-    return QueryResponse(answer=str(state["generation"]), citations=state["citations"], trace_steps=state["trace_steps"], retry_count=int(state["retry_count"]), latency_ms=round((time.perf_counter() - started) * 1000))
+    answer = str(state["generation"]).strip()
+    if not answer:
+        raise HTTPException(status_code=502, detail="The synthesis model returned an empty answer.")
+    return QueryResponse(answer=answer, citations=state["citations"], trace_steps=state["trace_steps"], retry_count=int(state["retry_count"]), latency_ms=round((time.perf_counter() - started) * 1000))
